@@ -478,6 +478,25 @@
   .lico{flex:none;}
   details.wad{margin-top:10px;} details.wad summary{font-size:13px;font-weight:700;color:var(--dim);cursor:pointer;}
   @media (prefers-reduced-motion:reduce){.plus{animation:none;opacity:0;} .icw.arm>svg{animation:none;}}
+  /* ============ v1.5 · Underdog, clasificación conmutable en Jornada, bocadillo blanco ============ */
+  :root{--dog:#a2652f;--dog-d:#6e4218;}
+  .dog{vertical-align:middle;flex:none;}
+  .dogpill{display:inline-flex;align-items:center;flex:none;border-radius:20px;padding:2px 6px;background:#f7ecdf;border:1px solid #e4c8a6;cursor:pointer;font:inherit;margin-left:4px;vertical-align:middle;line-height:0;-webkit-tap-highlight-color:transparent;}
+  .dogpill:hover{background:#f1e1cc;}
+  .names .dogpill{margin:0 3px;}
+  .pop.light{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 8px 24px rgba(27,45,79,.14);}
+  .pop.light::before{background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);}
+  .pop.light .ph{color:var(--dog-d);} .pop.light small{color:var(--dim);}
+  .segtabs{margin-left:auto;display:inline-flex;gap:4px;background:var(--card2);border-radius:20px;padding:3px;}
+  .segtabs button{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:none;border-radius:20px;padding:5px 11px;background:none;color:var(--dim);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .segtabs button.on{background:var(--text);color:#fff;}
+  /* clasificación de liga dentro de Jornada: filas tocables; el duelo de la pista, con una barra en el borde izquierdo */
+  tr.lr2{cursor:pointer;} tr.lr2.sa td:first-child{box-shadow:inset 3px 0 0 var(--courtA);} tr.lr2.sb td:first-child{box-shadow:inset 3px 0 0 var(--courtB);}
+  tr.lr2.me td:nth-child(2){color:var(--duelA);}
+  tr.lr2:focus-visible{outline:2px solid var(--firma);outline-offset:-2px;}
+  td.nmc{max-width:0;width:44%;}
+  .nmw{display:flex;align-items:center;min-width:0;} .nmw .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ltab .lr .nm{display:flex;align-items:center;gap:4px;} .ltab .lr .nm .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -541,7 +560,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
    yourmoveleague.com       → DEV=false (producción: tiempo real, sin panel dev)
    El mismo index.html se publica en ambos repos sin tocar nada. */
 const DEV=location.hostname.startsWith('beta.');
-const BUILD='web v1.4';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
+const BUILD='web v1.5';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
 const VERSION=BUILD+(DEV?'-dev':'');
 /* ============ TELEMETRÍA (v1.0.1) ============
    Recogida de uso seudonimizada. Fire-and-forget: track() solo encola; nunca hay un
@@ -803,6 +822,44 @@ function medalSVG(l,s){
   return `<svg class="medal" width="${s||20}" height="${s||20}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="${c[2]}">${l}</text></svg>`;
 }
 const NAV=[['jornada','Jornada','zap'],['moves','Moves','activity'],['liga','Liga','trophy'],['admin','Admin','settings']];
+
+/* ============ v1.5 · UNDERDOG (JC 27-10 / 02-11) ============
+   Desde la jornada floor(jornadas/2)+1, los últimos de la clasificación tras la jornada anterior (3 con 7+ jugadores,
+   2 con 5–6, ninguno con menos) son Underdog: +1 pt si superan La Línea (3 si pierden, 4 si ganan; también con
+   escudo). config.underdog (true si falta) lo apaga el admin. Jornada jugada: lo congelado (rounds.data.underdogs y
+   ud_a/ud_b en cada duelo). En curso: réplica de _underdogs() del servidor (setup17) con la clasificación de las
+   jornadas resueltas anteriores (standingsCore). Visual: píldora con el teckel; al tocarla, bocadillo blanco. */
+function dogSVG(s,col,title){
+  s=s||19; col=col||'var(--dog-d)';
+  return `<svg class="dog" width="${s}" height="${(s*18/40).toFixed(1)}" viewBox="0 0 40 18" role="img" aria-label="${title||'Underdog'}"><g fill="${col}"><rect x="8" y="6.8" width="26" height="6.4" rx="3.2"/><rect x="10" y="12" width="2.4" height="4.6" rx="1.2"/><rect x="13.4" y="12" width="2.4" height="4.6" rx="1.2"/><rect x="26.6" y="12" width="2.4" height="4.6" rx="1.2"/><rect x="30" y="12" width="2.4" height="4.6" rx="1.2"/><ellipse cx="7.2" cy="6.2" rx="3.7" ry="2.9"/><path d="M4.4 5.3 L0.9 6.6 Q0.3 7.1 0.8 7.9 L4.6 8.4 Z"/><circle cx="1.1" cy="7.2" r=".8"/><path d="M33 8.2 C35 7.6 36.4 5.8 36.6 3.2 L38.4 3.5 C38.2 6.8 36.6 9.4 33.8 10.2 Z"/><path d="M9.4 3.6 C11.4 3.6 12.2 5.9 12 8.4 C11.9 9.9 11.1 10.8 10.3 10.8 C9.4 10.8 8.9 9.8 8.9 8.3 C8.9 6.4 8.8 4.6 9.4 3.6 Z" stroke="#fff" stroke-width=".7"/></g><circle cx="6.2" cy="5.6" r=".75" fill="#fff"/></svg>`;
+}
+function dogPill(){ return `<button type="button" class="dogpill" onclick="openDogPop(event)" aria-label="Underdog: +1 pt si supera La Línea">${dogSVG(19)}</button>`; }
+function openDogPop(ev){
+  ev.stopPropagation();
+  const pop=$('#pop'), btn=ev.currentTarget;
+  if(!pop.hidden&&pop.dataset.k==='ud'){ pop.hidden=true; pop.dataset.k=''; pop.classList.remove('light'); return; }
+  pop.classList.remove('spop'); pop.classList.add('light'); pop.dataset.k='ud';
+  pop.innerHTML=`<div class="ph">${dogSVG(26)} Underdog</div><small style="margin:0">+1 pt si supera La Línea: 3 pts si pierde, 4 si gana.</small>`;
+  pop.hidden=false;
+  try{ track('underdog_pop',{}); }catch(e){}
+  const r=btn.getBoundingClientRect(), pw=pop.offsetWidth;
+  let left=r.left+window.scrollX+r.width/2-pw/2; left=Math.max(16,Math.min(left,document.documentElement.clientWidth-pw-16));
+  pop.style.left=left+'px'; pop.style.top=(r.bottom+window.scrollY+10)+'px';
+  pop.style.setProperty('--ax',Math.max(10,Math.min(pw-22,r.left+window.scrollX-left+r.width/2-6))+'px');
+}
+function underdogOn(){ return L.league.config.underdog!==false; }
+function underdogFrom(){ return Math.floor((parseInt(L.league.config.weeks)||12)/2)+1; }   // jornada (1-based)
+function underdogN(){ const n=L.players.length; return n>=7?3:(n>=5?2:0); }
+let UD_MEMO=null;   // cache por (liga cargada, jornada): standingsCore es caro y se pinta por fila
+function underdogsOf(w){   // w 0-based; devuelve nombres
+  const r=roundOf(w); if(r) return (r.data&&r.data.underdogs)||[];
+  if(!underdogOn()||w+1<underdogFrom()) return [];
+  const k=underdogN(); if(!k) return [];
+  if(UD_MEMO&&UD_MEMO.L===L&&UD_MEMO.w===w) return UD_MEMO.list;
+  const list=standingsCore((L.rounds||[]).filter(x=>x.number<=w)).slice(-k).map(s=>s.name);
+  UD_MEMO={L,w,list}; return list;
+}
+function isUnderdog(name,w){ return w>=0&&underdogsOf(w).includes(name); }
 
 /* ============ ESTADO ============ */
 let L=null, TAB='jornada', USER=null, selType=null, selType2=null, selOther='', selLevel=0, selQ=false, EDITING=false, DELARM=false;
@@ -1130,7 +1187,7 @@ function openShieldPop(ev,k){
   ev.stopPropagation();
   const pop=$('#pop'), btn=ev.currentTarget;
   if(!pop.hidden&&pop.dataset.k===k){ pop.hidden=true; pop.dataset.k=''; return; }
-  pop.innerHTML=shieldPopHTML(k); pop.classList.add('spop'); pop.dataset.k=k; pop.hidden=false;
+  pop.innerHTML=shieldPopHTML(k); pop.classList.add('spop'); pop.classList.remove('light'); pop.dataset.k=k; pop.hidden=false;
   try{ track('shield_pop',{tipo:k==='n'?'normal':'campeon'}); }catch(e){}
   const r=btn.getBoundingClientRect(), pw=pop.offsetWidth;
   let left=r.left+window.scrollX+r.width/2-pw/2; left=Math.max(16,Math.min(left,document.documentElement.clientWidth-pw-16));
@@ -1266,33 +1323,53 @@ function fmtLinea(x){ x=Math.round(x*100)/100; return Number.isInteger(x)?String
 /* v1.3.1 · PUNTOS. Victoria 3. Derrota: el mayor de escudo de campeón 3 · escudo 2 · La Línea 2 ·
    días ≥ bonusDay 1 (no se suman). 0-0: pierden los dos (los escudos protegen). Se aplica a todas las
    jornadas jugadas (desde la J1). */
-function lossPts(d,side,bd,L0){
-  const isA=side==='a', esc=isA?!!d.esc_a:!!d.esc_b, camp=isA?!!d.camp_a:!!d.camp_b, ld=isA?d.days_a:d.days_b, lm=isA?d.ma:d.mb;
-  const name=isA?d.a:d.b;
-  const linea=name!=='La Media'&&(('linea_a' in d)?(isA?!!d.linea_a:!!d.linea_b):(+lm>L0));
-  return Math.max(camp?3:0, esc?2:0, linea?2:0, (bd>0&&ld>=bd)?1:0);
+/* ¿ese lado del duelo superó La Línea? (linea_a/linea_b congelados; en jornadas anteriores a la v1.3.1, ma/mb > mediana) */
+function aboveLine(d,side,L0){
+  const isA=side==='a', name=isA?d.a:d.b, lm=isA?d.ma:d.mb;
+  return name!=='La Media'&&(('linea_a' in d)?(isA?!!d.linea_a:!!d.linea_b):(+lm>L0));
 }
-function standings(){
-  const st={}, cfg=L.league.config;
-  L.players.forEach(p=>st[p.name]={name:p.name,pj:0,v:0,pts:0,dias:0,moves:0});
-  const vis=visibleRounds();
-  vis.forEach(r=>{
+/* v1.5: +1 del Underdog, ligado a superar La Línea (gane o pierda). Réplica de _ud_bonus (setup17). */
+function udBonus(d,side,L0){ const ud=side==='a'?!!d.ud_a:!!d.ud_b; return ud&&aboveLine(d,side,L0)?1:0; }
+function lossPts(d,side,bd,L0){
+  const isA=side==='a', esc=isA?!!d.esc_a:!!d.esc_b, camp=isA?!!d.camp_a:!!d.camp_b, ld=isA?d.days_a:d.days_b;
+  const linea=aboveLine(d,side,L0);
+  return Math.max(camp?3:0, esc?2:0, linea?2:0, (bd>0&&ld>=bd)?1:0)+udBonus(d,side,L0);
+}
+/* v1.5 (JC 27-10): desempate Pts → Moves → Días → enfrentamiento directo → nombre. El enfrentamiento directo
+   son las victorias contra jugadores con la misma terna Pts/Moves/Días. Orden de nombres por código (sin
+   localeCompare) para coincidir con el servidor (collate "C"). Réplica exacta de _standings (setup17). */
+const stCmp=(a,b)=>b.pts-a.pts||b.moves-a.moves||b.dias-a.dias||(b.h2h||0)-(a.h2h||0)||(a.name<b.name?-1:(a.name>b.name?1:0));
+function standingsCore(rounds){
+  const st={};
+  L.players.forEach(p=>st[p.name]={name:p.name,pj:0,v:0,pts:0,dias:0,moves:0,h2h:0});
+  rounds.forEach(r=>{
     L.players.forEach(p=>{
       st[p.name].dias+=+(r.data.days&&r.data.days[p.name])||0;
       st[p.name].moves+=+(r.data.moves&&r.data.moves[p.name])||0;
     });
-    const bd=(r.data.config&&r.data.config.bonusDay!==undefined)?+r.data.config.bonusDay:(+cfg.bonusDay||0);
+    const bd=(r.data.config&&r.data.config.bonusDay!==undefined)?+r.data.config.bonusDay:0;
     const L0=lineaOfRound(r);
     (r.data.duels||[]).forEach(d=>{
       [d.a,d.b].forEach(x=>{ if(st[x]) st[x].pj++; });
-      if(!d.nulo&&st[d.winner]){ st[d.winner].v++; st[d.winner].pts+=3; }
+      if(!d.nulo&&st[d.winner]){ st[d.winner].v++; st[d.winner].pts+=3+udBonus(d,d.winner===d.a?'a':'b',L0); }
       const losers=d.nulo?['a','b']:[d.winner===d.a?'b':'a'];
       losers.forEach(side=>{ const n=side==='a'?d.a:d.b; if(st[n]) st[n].pts+=lossPts(d,side,bd,L0); });
     });
   });
-  const w=activeW();
-  if(w>=0&&w<cfg.weeks&&!roundOf(w)) L.players.forEach(p=>{ st[p.name].dias+=daysOfWeek(p.id,w); st[p.name].moves+=movesOfWeek(p.id,w); });
-  return Object.values(st).sort((a,b)=>b.pts-a.pts||b.dias-a.dias||b.moves-a.moves||a.name.localeCompare(b.name));
+  const key=s=>s.pts+'|'+s.moves+'|'+s.dias;
+  rounds.forEach(r=>(r.data.duels||[]).forEach(d=>{
+    if(d.nulo) return; const w=st[d.winner], l=st[d.winner===d.a?d.b:d.a];
+    if(w&&l&&key(w)===key(l)) w.h2h++;
+  }));
+  return Object.values(st).sort(stCmp);
+}
+/* v1.1 (D3): la clasificación NO recalcula el pasado: Moves y Días de las jornadas jugadas salen de la
+   instantánea congelada; solo la semana en curso se calcula en vivo. (D5) El punto por derrota usa el
+   bonusDay guardado en cada jornada. Las jornadas resueltas que aún no he visto no cuentan (punto 21). */
+function standings(){
+  const cfg=L.league.config, st=standingsCore(visibleRounds()), w=activeW();
+  if(w>=0&&w<cfg.weeks&&!roundOf(w)) st.forEach(s=>{ const p=byName(s.name); if(p){ s.dias+=daysOfWeek(p.id,w); s.moves+=movesOfWeek(p.id,w); } });
+  return st.sort(stCmp);
 }
 let FILTERP=null;
 function filterP(name){ FILTERP=FILTERP===name?null:name; render(); }
@@ -1301,19 +1378,25 @@ let SORT='pts';
 function setSort(col){ SORT=SORT===col?'pts':col; try{ track('standings_sort',{col:SORT}); }catch(e){} render(); }
 /* v1.1 (punto 45): podio oro/plata/bronce y descenso (3 últimos) solo con 7+ jugadores.
    v1.2: podio y descenso solo con el orden por puntos; escudo junto a los Moves. */
-function clasifHTML(){
-  let st=standings(); const n=st.length, zones=n>=7, w=activeW();
+function clasifHTML(o){
+  o=o||{};
+  let st=standings(); const n=st.length, zones=n>=7, w=activeW(), uds=w>=0?underdogsOf(w):[];
   /* v1.2.1 (JC 02-10): ordenar por Días o Moves solo reordena las filas; el # y el color de cada
      fila (podio, descenso) son siempre los de la clasificación por puntos, que es la que cuenta */
   const pos={}; st.forEach((s,i)=>{ pos[s.name]=i; });
-  if(SORT==='dias') st=st.slice().sort((a,b)=>b.dias-a.dias||b.pts-a.pts||b.moves-a.moves||a.name.localeCompare(b.name));
-  if(SORT==='moves') st=st.slice().sort((a,b)=>b.moves-a.moves||b.pts-a.pts||b.dias-a.dias||a.name.localeCompare(b.name));
+  const byName0=(a,b)=>a.name<b.name?-1:(a.name>b.name?1:0);
+  if(SORT==='dias') st=st.slice().sort((a,b)=>b.dias-a.dias||b.pts-a.pts||b.moves-a.moves||byName0(a,b));
+  if(SORT==='moves') st=st.slice().sort((a,b)=>b.moves-a.moves||b.pts-a.pts||b.dias-a.dias||byName0(a,b));
   const th=(col,lab)=>`<th class="num sortable ${SORT===col?'on':''}" onclick="setSort('${col}')">${lab}${SORT===col?' ▾':''}</th>`;
   const {E}=escudoCfg();
-  return `<table><tr><th>#</th><th>Nombre</th>${th('pts','Pts')}${th('dias','Días')}${th('moves','Moves')}<th>Forma</th></tr>${
-    st.map((s)=>{ const i=pos[s.name], cls=i<3?'p'+(i+1):(zones&&i>=n-3?'desc':'');
-      return `<tr class="${cls}" style="cursor:pointer${FILTERP===s.name?';outline:2px solid var(--firma);outline-offset:-2px':''}" onclick="filterP('${esc(s.name)}')"><td>${i+1}</td><td>${esc(s.name)}${campCell(s.name)}${catBadge(byName(s.name))}</td><td class="num"><b>${s.pts}</b></td><td class="num">${s.dias}</td><td class="num" style="white-space:nowrap">${s.moves}${E&&w>=0?shieldSVG(escudoOf(s.name,w),'A',15,{label:false}):''}</td><td>${formChips(s.name,5)}</td></tr>`; }).join('')}
-  </table>${E?`<p class="msg" style="margin-top:8px;font-size:11.5px">${shieldSVG({state:'building',acum:9,E:20},'A',13,{label:false})} escudo en construcción · ${shieldSVG({state:'complete'},'A',13)} conseguido · ${shieldSVG({state:'active'},'A',13)} activo esta jornada</p>`:''}${(L.champions||[]).some(c=>c.status!=='retirado')?`<div class="legend"><span>${cSVG('disp',14)} campeón guardado</span><span>${cSVG('activo',14)} activo</span><span>${cSVG('honor',14)} campeón (toca para ver el motivo)</span></div>`:''}`;
+  /* v1.5: o.peek = dentro de Jornada: filas tocables (data-lp → duelo a la pista) con barra lateral en el duelo mostrado */
+  const attrs=s=>o.peek
+    ?`data-lp="${esc(s.name)}" role="button" tabindex="0" title="Ver el duelo de ${esc(s.name)}"`
+    :`style="cursor:pointer${FILTERP===s.name?';outline:2px solid var(--firma);outline-offset:-2px':''}" onclick="filterP('${esc(s.name)}')"`;
+  return `<table><tr><th>#</th><th>Nombre</th>${th('pts','Pts')}${th('moves','Moves')}${th('dias','Días')}<th>Forma</th></tr>${
+    st.map((s)=>{ const i=pos[s.name], cls=[i<3?'p'+(i+1):(zones&&i>=n-3?'desc':''),o.peek?'lr2':'',o.peek&&s.name===o.sa?'sa':'',o.peek&&s.name===o.sb?'sb':'',o.peek&&o.me===s.name?'me':''].filter(Boolean).join(' ');
+      return `<tr class="${cls}" ${attrs(s)}><td>${i+1}</td><td class="nmc"><span class="nmw"><span class="nt">${esc(s.name)}</span>${uds.includes(s.name)?dogPill():''}${campCell(s.name)}${catBadge(byName(s.name))}</span></td><td class="num"><b>${s.pts}</b></td><td class="num" style="white-space:nowrap">${s.moves}${E&&w>=0?shieldSVG(escudoOf(s.name,w),'A',15,{label:false}):''}</td><td class="num">${s.dias}</td><td>${formChips(s.name,5)}</td></tr>`; }).join('')}
+  </table>${E?`<p class="msg" style="margin-top:8px;font-size:11.5px">${shieldSVG({state:'building',acum:9,E:20},'A',13,{label:false})} escudo en construcción · ${shieldSVG({state:'complete'},'A',13)} conseguido · ${shieldSVG({state:'active'},'A',13)} activo esta jornada</p>`:''}${(L.champions||[]).some(c=>c.status!=='retirado')?`<div class="legend"><span>${cSVG('disp',14)} campeón guardado</span><span>${cSVG('activo',14)} activo</span><span>${cSVG('honor',14)} campeón (toca para ver el motivo)</span></div>`:''}${uds.length?`<div class="legend"><span>${dogSVG(18)} Underdog · +1 pt si supera La Línea (toca el icono)</span></div>`:''}`;
 }
 
 /* ============ CUENTA ATRÁS ============ */
@@ -1608,6 +1691,7 @@ function whatsText(code,name,cfg,roster){
     `\n📏 NIVELES (🥉1 Move · 🥈2 · 🥇3):\n${cfg.levels}\n`+
     `⚔️ Duelo al mejor de ${(+cfg.bestOf)===3?3:5}.\n`+
     `➖ La Línea: si superas la mediana de Moves de la jornada y pierdes, 2 pts.\n`+
+    (cfg.underdog!==false?`🐾 Underdog: desde el ecuador de la liga, los últimos de la clasificación suman +1 pt si superan La Línea.\n`:'')+
     ((parseInt(cfg.escudoMoves)||0)>0?`🛡️ Escudo: cada ${parseInt(cfg.escudoMoves)} Moves acumulados consigues uno. Actívalo cuando quieras: si pierdes esa jornada, 2 pts.\n`:'')+
     (cfg.quedada?`\n👥 Actividad social: +1 Move el primer día de la semana en que la marquen ${cfg.quedadaMin||QUEDADA_MIN_DEF}+ personas; solo cuentan las marcas de ese día.\n`:'')+
     `✏️ Tu registro de hoy se puede corregir hasta el final del día (la hora original se conserva).\n`+
@@ -1799,7 +1883,7 @@ function openPop(ev,name){
   ev.stopPropagation();
   const pop=$('#pop'), list=champsOf(name); if(!list.length) return;
   try{ track('champion_pop',{n:list.length}); }catch(e){}
-  pop.classList.remove('spop'); pop.dataset.k='';
+  pop.classList.remove('spop'); pop.classList.remove('light'); pop.dataset.k='';
   pop.innerHTML=`<div class="ph">${cSVG('honor',16)} ${list.length>1?list.length+' escudos de campeón':'Escudo de campeón'} · ${esc(name)}</div>`+
     list.map(c=>`<div class="pe"><q>${esc(c.reason)}</q><small>${fmtDateES(c.award_date)} · ${champDetail(c)}</small></div>`).join('');
   pop.hidden=false;
@@ -1930,12 +2014,15 @@ function resultBanner(j){
   }
   /* v1.3.1: un solo aviso, el que aplica (no se suman): campeón +3 · escudo +2 · La Línea +2 */
   const isA=d.a===me.name, esc_me=isA?!!d.esc_a:!!d.esc_b, camp_me=isA?!!d.camp_a:!!d.camp_b;
-  const linea_me=lossPts(d,isA?'a':'b',0,lineaOfRound(r))>=2&&!esc_me&&!camp_me;
-  if(win) return `<div class="card winban"><div class="bigjt">¡VICTORIA!</div><p class="msg">Te llevas la jornada ${j+1} (${d.score}).</p>${camp_me?'<p class="msg" style="margin-top:6px">Escudo de campeón gastado.</p>':(esc_me?'<p class="msg" style="margin-top:6px">Escudo gastado.</p>':'')}</div>`;
+  const lin_me=aboveLine(d,isA?'a':'b',lineaOfRound(r)), linea_me=lin_me&&!esc_me&&!camp_me;
+  /* v1.5: +1 del Underdog (solo si superó La Línea) */
+  const ud_me=(isA?!!d.ud_a:!!d.ud_b)&&lin_me;
+  const udTxt=ud_me?`<p class="msg" style="margin-top:6px">${dogSVG(18)} Underdog por encima de La Línea: +1 pt.</p>`:'';
+  if(win) return `<div class="card winban"><div class="bigjt">¡VICTORIA!</div><p class="msg">Te llevas la jornada ${j+1} (${d.score}).</p>${camp_me?'<p class="msg" style="margin-top:6px">Escudo de campeón gastado.</p>':(esc_me?'<p class="msg" style="margin-top:6px">Escudo gastado.</p>':'')}${udTxt}</div>`;
   const box=camp_me?`<div class="escbox gold">${cSVG('gastado',30)}<div><b>Escudo de campeón: +3 pts</b></div></div>`
     :esc_me?`<div class="escbox">${shieldSVG({state:'spent'},'A',30,{label:false})}<div><b>Escudo: +2 pts</b></div></div>`
     :linea_me?`<div class="escbox lin">${LINE_ICO}<div><b>Por encima de la Línea: +2 pts</b></div></div>`:'';
-  return `<div class="card loseban"><div class="bigjt" style="font-size:23px;color:var(--dim)">Derrota</div><p class="msg">La jornada ${j+1} se fue ${d.score}.${box?'':' La próxima cae.'}</p>${box}</div>`;
+  return `<div class="card loseban"><div class="bigjt" style="font-size:23px;color:var(--dim)">Derrota</div><p class="msg">La jornada ${j+1} se fue ${d.score}.${box?'':' La próxima cae.'}</p>${box}${udTxt}</div>`;
 }
 const LINE_ICO=`<svg class="lico" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="#2f9e63"/><path d="M6 17 H24" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 2.4" stroke-linecap="round"/><path d="M10 13 L15 8 L20 13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function confetti(){
@@ -2085,7 +2172,7 @@ function tJornada(){
     /* v1.4: barra de partido (probabilidad de ganar el duelo, sin cifras) entre las barras y la pista */
     const pDuel=duelProb(ma,mb,wShow);
     duelHtml=`<div class="duelbox">
-      <div class="names"><span style="color:var(--duelA)">${esc(nameA)}${myRow!==null?myRow:shieldSVG(escA,'A',22)+campA}</span><span style="color:var(--duelB)" class="${entering?'enter':''}">${campB}${escB?shieldSVG(escB,'B',22):''}${esc(nameB)}</span></div>
+      <div class="names"><span style="color:var(--duelA)">${esc(nameA)}${isUnderdog(nameA,wShow)?dogPill():''}${myRow!==null?myRow:shieldSVG(escA,'A',22)+campA}</span><span style="color:var(--duelB)" class="${entering?'enter':''}">${campB}${escB?shieldSVG(escB,'B',22):''}${pB&&isUnderdog(nameB,wShow)?dogPill():''}${esc(nameB)}</span></div>
       <div class="bars">${movesBar(ma,'A')}${movesBar(mb,'B')}</div>
       ${partidoHTML(nameA,nameB,pDuel,'partidoJ',true)}
       <canvas class="mini" id="miniCourt" aria-label="Palas del duelo: ${esc(nameA)} ${ma} Moves, ${esc(nameB)} ${mb} Moves${d?(d.nulo?', duelo nulo':', resultado '+sA+' a '+sB):''}"></canvas>
@@ -2119,7 +2206,7 @@ function tJornada(){
   <div class="card${stick}" ${stick.includes('stickcard')?'data-cd="Cierre de la jornada"':''}>${cdHtml}</div>
   ${nextHtml}
   <div class="card"><h2>${ic('zap')} ${duelTitle}</h2>${duelHtml}</div>
-  ${lineaCard(w,me)}
+  ${clasCard(w,me)}
   ${all.length?`<div class="card"><h2>${ic('users')} Jornada ${w+1}</h2>${all.map(([a,b])=>duelRow(a,b,w,r,me&&(a===me.name?'a':(b===me.name?'b':null)),!!me,lineaOfWeek(w))).join('')}</div>`:''}
   <div class="card"><h2>${ic('activity')} Track de la jornada ${w+1}</h2>${trackHTML(L.activities.filter(a=>weekOfDay(a.day)===w),(L.adjustments||[]).filter(j=>weekOfDay(j.day)===w),[],s,{jornada:true})}</div>
   ${prevR?`<div class="card"><h2>${ic('play')} Jornada anterior · J${w}</h2>
@@ -2132,29 +2219,39 @@ function tJornada(){
 /* v1.3.1 · CLASIFICACIÓN JORNADA X (opción D1, JC 10-10): misma estructura que la Clasificación de Liga
    (# · Nombre · Moves ▾), franja verde para los que van por encima de La Línea y la propia Línea con su
    etiqueta en dos partes («▲ +2 pts» + «La Línea · N Moves»). Tocar un jugador pone su duelo arriba. */
-function lineaCard(w,me){
+/* v1.5 (JC 27-10 / 02-11): la tarjeta tiene dos vistas, «Jornada X» (La Línea, como en v1.3.1) y «Liga» (la
+   clasificación general, con el desempate nuevo). En las dos, tocar un jugador pone su duelo en la pista de
+   arriba (data-lp → onRowPeek). En Liga el duelo mostrado se marca solo con una barra en el borde izquierdo. */
+let CLAS_TAB='jornada';
+function setClasTab(t){ CLAS_TAB=t; try{ track('clas_tab',{tab:t}); }catch(e){} render(); }
+function clasCard(w,me){
   if(!L.players.length) return '';
-  const L0=lineaOfWeek(w);
-  const rows=L.players.map(p=>({n:p.name,m:movesForLinea(p.name,w)})).sort((a,b)=>b.m-a.m||a.n.localeCompare(b.n,'es'));
-  rows.forEach((x,i)=>{ x.pos=(i&&rows[i-1].m===x.m)?rows[i-1].pos:i+1; });
   let sa=null,sb=null;
   if(VIEW_DUEL){ sa=VIEW_DUEL.a; sb=VIEW_DUEL.b; if(sa==='La Media'){ sa=VIEW_DUEL.b; sb='La Media'; } }
   else if(me){ const pr=pairsFor(w).find(([a,b])=>a===me.name||b===me.name); if(pr){ sa=me.name; sb=pr[0]===me.name?pr[1]:pr[0]; } }
-  const row=x=>`<div class="lr${x.n===sa?' sa':(x.n===sb?' sb':'')}${me&&x.n===me.name?' me':''}" data-lp="${esc(x.n)}" role="button" tabindex="0" title="Ver el duelo de ${esc(x.n)}"><span class="pos">${x.pos}</span><span class="nm">${esc(x.n)}</span><span class="m">${x.m}</span></div>`;
+  const tabs=`<span class="segtabs" role="tablist"><button type="button" class="${CLAS_TAB==='jornada'?'on':''}" onclick="setClasTab('jornada')">Jornada ${w+1}</button><button type="button" class="${CLAS_TAB==='liga'?'on':''}" onclick="setClasTab('liga')">Liga</button></span>`;
+  if(CLAS_TAB==='liga'){
+    return `<div class="card"><h2>${ic('trophy')} Clasificación${tabs}</h2>${clasifHTML({peek:true,sa,sb,me:me?me.name:null})}
+      <p class="lfoot">Toca un jugador para ver su duelo arriba.</p></div>`;
+  }
+  const L0=lineaOfWeek(w), uds=underdogsOf(w);
+  const rows=L.players.map(p=>({n:p.name,m:movesForLinea(p.name,w)})).sort((a,b)=>b.m-a.m||a.n.localeCompare(b.n,'es'));
+  rows.forEach((x,i)=>{ x.pos=(i&&rows[i-1].m===x.m)?rows[i-1].pos:i+1; });
+  const row=x=>`<div class="lr${x.n===sa?' sa':(x.n===sb?' sb':'')}${me&&x.n===me.name?' me':''}" data-lp="${esc(x.n)}" role="button" tabindex="0" title="Ver el duelo de ${esc(x.n)}"><span class="pos">${x.pos}</span><span class="nm"><span class="nt">${esc(x.n)}</span>${uds.includes(x.n)?dogPill():''}</span><span class="m">${x.m}</span></div>`;
   const up=rows.filter(x=>x.m>L0), dn=rows.filter(x=>x.m<=L0);
-  return `<div class="card"><h2>${ic('trophy')} Clasificación Jornada ${w+1}</h2>
+  return `<div class="card"><h2>${ic('trophy')} Clasificación${tabs}</h2>
     <div class="ltab"><div class="lh"><span>#</span><span>Nombre</span><span class="on">Moves ▾</span></div>
     ${up.length?`<div class="lzone">${up.map(row).join('')}</div>`:''}
     <div class="lrule"><span class="pill2"><b>▲ +2 pts</b><i>La Línea · ${fmtLinea(L0)} Moves</i></span></div>
     ${dn.map(row).join('')}</div>
-    <p class="lfoot">La Línea es la mediana de los Moves de la jornada. Si estás por encima, tienes +2 pts garantizados aunque pierdas.</p></div>`;
+    <p class="lfoot">La Línea es la mediana de los Moves de la jornada. Si estás por encima, tienes +2 pts garantizados aunque pierdas.${uds.length?` ${dogSVG(16)} Underdog: +1 pt más si supera La Línea.`:''}</p></div>`;
 }
 let miniSpec=null;
 let VIEW_DUEL=null;   // v1.2: duelo ajeno mostrado en la tarjeta superior de Jornada ({a,b}); se limpia al cambiar de pestaña
 function peekDuel(a,b){ VIEW_DUEL={a,b}; try{ track('duel_peek',{week:activeW()+1}); }catch(e){} render(); }
 /* v1.2.1: las filas de «Jornada X» son botones (clic, toque o Enter/espacio). Tocar la mía devuelve «Mi jornada». */
 function onRowPeek(e){
-  const lr=e.target.closest&&e.target.closest('.lr[data-lp]');
+  const lr=e.target.closest&&e.target.closest('[data-lp]');
   if(lr&&document.getElementById('main').contains(lr)){
     if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ') return;
     if(e.type==='keydown') e.preventDefault();
@@ -2415,7 +2512,7 @@ function calTap(ev,mode,id){
   if(d&&d.soc) h+=`<div class="pd">${xtraSVG('social',22)}<b>Fuiste a la social</b></div>`;
   if(plan) h+=`<small class="pp"><b>Social${id>=leagueDay()?' planeada':''}:</b> ${esc(plan)}</small>`;
   if(!d&&!plan) h+=`<small>${id>leagueDay()?'Aún no ha llegado.':'Sin actividad.'}</small>`;
-  pop.innerHTML=h; pop.classList.add('spop'); pop.dataset.k='d'+id; pop.hidden=false;
+  pop.innerHTML=h; pop.classList.add('spop'); pop.classList.remove('light'); pop.dataset.k='d'+id; pop.hidden=false;
   try{ track('calendar_day',{tiene_actividad:!!d,planeada:!!plan}); }catch(e){}
   const r=btn.getBoundingClientRect(), pw=pop.offsetWidth;
   let left=r.left+window.scrollX+r.width/2-pw/2; left=Math.max(16,Math.min(left,document.documentElement.clientWidth-pw-16));
@@ -2517,6 +2614,22 @@ function escudoToast(prev){
   if(st.state==='building') return `${dm>0?'+'+dm+' Moves · ':''}escudo ${st.acum}/${st.E}`;
   return dm>0?`+${dm} Moves`:'Registro actualizado';
 }
+/* v1.5 (JC 02-11): al guardar un registro (nuevo, editado, eliminado o solo social) la app salta a Jornada
+   para que se vea la bola viajar a la nueva costura (en v1.4 se quedaba en Moves y la animación no se veía).
+   Antes de refrescar se guarda la posición actual de la bola y de la barra de partido: es desde donde
+   arrancan renderMini() y partidoPulse() al pintar Jornada. Solo si hay duelo esta semana. */
+function seedJump(){
+  try{
+    const s=ses(), me=s?L.players.find(p=>p.id===s.playerId):null, w=activeW();
+    if(!me||w<0||roundOf(w)) return;
+    const pr=pairsFor(w).find(([a,b])=>a===me.name||b===me.name); if(!pr) return;
+    const nameB=pr[0]===me.name?pr[1]:pr[0], pB=byName(nameB), kb=pB?pB.id:'__media__';
+    const p0=duelProb(movesOfWeek(me.id,w),movesOfName(nameB,me.name,w,null),w);
+    MINI_BALL[w+':'+me.id+':'+kb]=restX(p0);
+    PARTIDO_LAST['J'+w+':'+me.id+':'+kb]=p0;
+    TAB='jornada'; VIEW_DUEL=null; track('jump_jornada',{week:w+1});
+  }catch(e){}
+}
 async function registrar(){
   const s=ses(); $('#aErr').textContent='';
   const f=readForm(); if(f.error){ $('#aErr').textContent=f.error; return; }
@@ -2529,7 +2642,7 @@ async function registrar(){
       dia_jornada:jornadaDayN(w),dia_semana:t.getDay(),hora_local:t.getHours(),week:w+1,
       dias_previos:daysOfWeek(s.playerId,w),ms_en_formulario:TMF?Date.now()-TMF.t0:null,cambios_tipo:TMF?TMF.tipo:null,cambios_nivel:TMF?TMF.nivel:null}); TMF=null; }catch(e2){}
     resetForm();
-    /* v1.2: sin saltar a Jornada; la tira «Mi jornada» de esta pestaña anima la barra y el escudo */
+    seedJump();   // v1.5: a Jornada, con la bola viajando a la nueva costura
     await refresh(); toast(escudoToast(prevEsc));
   }catch(e){ $('#aErr').textContent=socialMsg(e.message)||'Error al registrar'; track('log_fail',{code:errCode(e)}); }
 }
@@ -2546,7 +2659,7 @@ async function guardarEdicion(){
     EDITING=false; resetForm();
     STRIP_PREV=stripState(L.players.find(p=>p.id===s.playerId));
     const prevEsc=escudoOf(L.players.find(p=>p.id===s.playerId).name);
-    await refresh(); toast(escudoToast(prevEsc));   // Moves y duelo en vivo al día en el acto
+    seedJump(); await refresh(); toast(escudoToast(prevEsc));   // Moves y duelo en vivo al día en el acto
   }catch(e){ $('#aErr').textContent=socialMsg(e.message)||'Error al guardar'; track('log_fail',{code:errCode(e)}); }
 }
 /* eliminar el registro de hoy: sin confirm() del navegador — dos toques */
@@ -2559,7 +2672,7 @@ async function borrarHoy(){
     if(error) throw error;
     track('log_delete',{doble_toque:true});
     STRIP_PREV=stripState(L.players.find(p=>p.id===s.playerId));
-    toast('Registro de hoy eliminado'); await refresh();
+    toast('Registro de hoy eliminado'); seedJump(); await refresh();
   }catch(e){ if($('#aErr'))$('#aErr').textContent=e.message||'Error al eliminar'; else toast(e.message||'Error'); track('log_fail',{code:errCode(e)}); }
 }
 async function registrarConjunta(){
@@ -2571,7 +2684,7 @@ async function registrarConjunta(){
     track('conjunta_only',{week:activeW()+1});
     STRIP_PREV=stripState(L.players.find(p=>p.id===s.playerId));
     const prevEsc=escudoOf(L.players.find(p=>p.id===s.playerId).name);
-    await refresh(); toast(escudoToast(prevEsc));
+    seedJump(); await refresh(); toast(escudoToast(prevEsc));
   }catch(e){ if($('#aErr'))$('#aErr').textContent=socialMsg(e.message)||'Error al registrar'; track('log_fail',{code:errCode(e)}); }
 }
 /* Funciones de desarrollador: inertes fuera de beta (DEV=false → no hacen nada)
@@ -2718,7 +2831,7 @@ function syncIdOverlay(){
       `<button class="btn sec pickbtn ${IDSEL===p.id?'on':''}" onclick="run(this,idPick,'${p.id}')">${esc(p.name)}${catBadge(p)}</button>`).join('')}</div>
     ${owner?`<button class="btn sec" style="margin-top:12px" onclick="run(this,idOwnerNone)">${ic('settings')} No juego, solo organizo</button>`:''}
     <div id="pinBox">${selP&&!owner?`
-      <label>${selP.has_pin?'Tu PIN (obligatorio: este participante está protegido)':'Crea un PIN (opcional, evita que otros entren por ti)'}</label>
+      <label>${selP.has_pin?'Tu PIN (obligatorio: este participante está protegido)':(selP.pin_required?'Crea un PIN de 4 a 8 cifras (obligatorio en esta liga): te hará falta en cada nuevo dispositivo':'Crea un PIN (opcional, evita que otros entren por ti)')}</label>
       <input id="pPin" type="password" maxlength="8" autocomplete="off" inputmode="numeric">
       <button class="btn" onclick="run(this,idConfirm)">${ic('check')} Confirmar</button>`:''}
       <div class="err" id="pErr"></div></div>
@@ -2778,6 +2891,9 @@ async function idConfirm(){
       if(error) throw error;
       if(!data||!data.ok){ err('PIN incorrecto.'); track('identify_fail',{motivo:'pin'}); return; }
     }catch(e){ err(e.message||'No se pudo comprobar el PIN.'); track('identify_fail',{motivo:errCode(e)}); return; }
+  } else if(p&&p.pin_required&&(!pin||pin.length<4)){
+    /* v1.5 (JC 02-11): los jugadores creados desde la v1.5 deben crear un PIN; los anteriores siguen sin obligación */
+    err('Esta liga exige un PIN de 4 a 8 cifras para entrar.'); track('identify_fail',{motivo:'pin_obligatorio'}); return;
   } else if(pin){
     try{
       const {error}=await sb.rpc('set_pin',{p_code:CUR,p_player:id,p_pin:pin});
@@ -2799,7 +2915,7 @@ function tLiga(){
   let h=calWeek()<0?`<div class="card stickcard"><div class="cdlbl">La liga empieza en</div><div class="cd" id="cdJ">…</div></div>`:'';
   try{ const st=standings(), me=s?L.players.find(p=>p.id===s.playerId):null; TM.once('ranking','ranking_view',{week:Math.max(w,0)+1,posicion_propia:me?st.findIndex(x=>x.name===me.name)+1:null,n_jugadores:nP}); TM.once('track','track_view',{filtrado:!!FILTERP}); }catch(e){}
   h+=`<div class="card"><h2>${ic('trophy')} Clasificación</h2>${clasifHTML()}
-    <p class="msg" style="margin-top:6px">Victoria 3 pts · derrota: ${[(L.champions||[]).length?'con escudo de campeón 3 pts':'',escudoCfg().E?'con escudo o por encima de La Línea 2 pts':'por encima de La Línea 2 pts',cfg.bonusDay>0?`con ${cfg.bonusDay}+ días 1 pt`:''].filter(Boolean).join(', ')} (cuenta la más alta) · desempate por regularidad.${escudoCfg().E?` Escudo: cada ${escudoCfg().E} Moves acumulados consigues uno; lo activas tú cuando quieras y se gasta al cierre, ganes o pierdas.`:''}</p></div>`;
+    <p class="msg" style="margin-top:6px">Victoria 3 pts · derrota: ${[(L.champions||[]).length?'con escudo de campeón 3 pts':'',escudoCfg().E?'con escudo o por encima de La Línea 2 pts':'por encima de La Línea 2 pts',cfg.bonusDay>0?`con ${cfg.bonusDay}+ días 1 pt`:''].filter(Boolean).join(', ')} (cuenta la más alta)${underdogOn()&&underdogN()?' · Underdog +1 pt si supera La Línea':''} · desempate: Moves, días de deporte y enfrentamiento directo.${escudoCfg().E?` Escudo: cada ${escudoCfg().E} Moves acumulados consigues uno; lo activas tú cuando quieras y se gasta al cierre, ganes o pierdas.`:''}</p></div>`;
   /* v1.3.1 · JORNADAS (JC 10-10): botones J1…Jn y solo los duelos de la jornada elegida (por defecto la
      actual), con medallas y punto verde de La Línea. Rival oculto: las futuras no enseñan los duelos.
      Con un jugador tocado en la clasificación (FILTERP): «Duelos de X», una línea por jornada. */
@@ -2817,6 +2933,7 @@ function tLiga(){
     <p class="msg" style="margin-top:4px">Dos actividades el mismo día cuentan como plata${parseTypes().some(x=>x.solo)?'; las marcadas con * no se combinan':''}.</p>
     <p class="msg" style="margin-top:4px">Duelo al mejor de ${bestOfLive()}: en cada bola, tus opciones son tus Moves entre los Moves de los dos. Con 0 Moves pierdes; si los dos tenéis 0, perdéis los dos.</p>
     <p class="msg" style="margin-top:4px">La Línea: es la mediana de los Moves de la jornada. Si la superas y pierdes tu duelo, sumas 2 pts.</p>
+    <p class="msg" style="margin-top:4px">Underdog: ${underdogOn()&&underdogN()?`desde la jornada ${underdogFrom()}, los ${underdogN()} últimos de la clasificación (según la jornada anterior) suman +1 pt si superan La Línea: 3 pts si pierden, 4 si ganan, hasta que salen de ahí.`:'desactivado en esta liga.'}</p>
     <p class="msg" style="margin-top:4px">Escudo de campeón: lo da el admin por torneos o retos de la liga; vale la jornada en curso y las dos siguientes. Lo activas en Jornada o en Moves y esa jornada sumas 3 pts, ganes o pierdas. Un escudo por jornada. Hora de la liga: ${esc(leagueTZ())}.</p>
     <p class="msg" style="margin-top:6px">Máx. ${cfg.maxDays} días/semana · ${cfg.bonusDay>0?`bonus +1 Move al llegar al día ${cfg.bonusDay}`:'sin bonus de regularidad'} · ${cfg.quedada?`actividad social +1 Move el primer día de la semana en que la marcan ${quedadaMin()}+ personas (solo cuentan las marcas de ese día)`:'sin actividad social'} · reportes: anulación con ${umbral} · calendario ${cfg.oculto?'con rival oculto':'público'}.</p>
     <p class="msg" style="margin-top:6px">${escudoCfg().E?`Escudo: cada ${escudoCfg().E} Moves acumulados consigues uno (solo puedes tener uno). Lo activas en Jornada o en Moves cuando quieras, hasta el domingo a las 22:00. Si pierdes esa jornada, 2 pts, aunque tengas 0 Moves. Se gasta ganes o pierdas y no caduca. Halos de la pala: ${haloThr().join(' / ')} Moves. `:''}La Media (rival de la jornada libre) vale la media de Moves de los demás jugadores, redondeada al entero más cercano. El registro de hoy se puede editar o eliminar hasta el final del día; la hora original se conserva y se marca como editado.</p></div></details>`;
@@ -3003,6 +3120,8 @@ function tAdmin(){
     <label>Umbral de reportes para anular una actividad</label>
     <select id="eRepPct">${[30,35,40,45,50,55,60,65,70,75,80,85,90,95,100].map(x=>`<option value="${(x/100).toFixed(2)}" ${Math.round(reportPct()*100)===x?'selected':''}>${x} % de los demás jugadores${x===Math.round(reportPct()*100)?` (hoy: ${reportThr()} de ${L.players.length-1})`:''}</option>`).join('')}</select>
     <label><input type="checkbox" id="eOculto" ${cfg.oculto?'checked':''} style="width:auto"> Rival oculto</label>
+    <label><input type="checkbox" id="eUnderdog" ${underdogOn()?'checked':''} style="width:auto"> Underdog</label>
+    <p class="msg" style="margin-top:4px">Desde la jornada ${underdogFrom()}, los ${underdogN()||'—'} últimos de la clasificación (según la jornada anterior) suman +1 pt si superan La Línea: 3 pts si pierden, 4 si ganan.${underdogN()?'':' Con menos de 5 jugadores no hay Underdog.'} Se puede apagar y encender; vale desde la primera jornada que se juegue después.</p>
     <label>Actividades y niveles — «Actividad: bronce / plata / oro», una por línea · «Actividad*» = no se combina con otra el mismo día</label><textarea id="eLevels" style="min-height:130px" oninput="previewLevels()">${esc(cfg.levels||PLANTILLA_DEF)}</textarea>
     <div id="lvlPrev" class="prevlist"></div>
     <label>Motivo del cambio (visible para toda la liga)</label><input id="eReason" placeholder="p. ej. ajustamos el umbral de correr">
@@ -3081,10 +3200,13 @@ async function saveConfig(){
     bonusDay:parseInt($('#eBonus').value), quedada:$('#eQuedada').checked,
     quedadaMin:qMin, reportPct:parseFloat($('#eRepPct').value)||REPORT_PCT_DEF,
     escudoMoves:parseInt($('#eEscudo').value)||0,   // v1.2 · v1.3.1: sin escudoMin (lo activa el jugador)
-    oculto:$('#eOculto').checked, levels:$('#eLevels').value };
+    oculto:$('#eOculto').checked, levels:$('#eLevels').value,
+    underdog:$('#eUnderdog').checked };   // v1.5
+  const udChanged=patch.underdog!==underdogOn();
   try{
     const {error}=await sb.rpc('admin_update_league',{p_code:CUR,p_patch:patch,p_reason:$('#eReason').value.trim()});
     if(error) throw error;
+    if(udChanged) track('underdog_set',{on:patch.underdog});
     try{ const cfg=L.league.config; const campos=Object.keys(patch).filter(k=>JSON.stringify(patch[k])!==JSON.stringify(cfg[k]));
       track('config_change',{campos,levels_cambiado:campos.includes('levels'),tiene_motivo:!!$('#eReason').value.trim()}); }catch(e2){}
     await refresh(); TAB='liga'; render();
