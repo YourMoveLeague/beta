@@ -39,6 +39,10 @@ function buildModel(dump){
 
   // --- sociales (día válido de cada jornada)
   const socialByWeek = {}; rounds.forEach(r => { if (r.data.quedada_day) socialByWeek[r.number] = r.data.quedada_day; });
+  // Jornadas resueltas por servidores anteriores a v1.1.1 (p. ej. la J1 de 666ZB7) guardan quedada_ok/quedada_count pero no quedada_day:
+  // se deduce el día social de los registros de esa semana (el día con más entradas [conjunta] o marcadas como quedada).
+  rounds.forEach(r => { if (!r.data.quedada_day && r.data.quedada_ok) { const c = {}; (dump.activities||[]).forEach(a => { if (!a.nulo && !a.voided && weekOf(a.day) === r.number && (a.activity === '[conjunta]' || a.quedada)) c[a.day] = (c[a.day]||0)+1; });
+    const best = Object.entries(c).sort((x,y)=>y[1]-x[1])[0]; if (best) socialByWeek[r.number] = best[0]; } });
   const SOCIAL_DAYS = Object.values(socialByWeek).sort();
   const PLANS = Object.fromEntries((dump.social_plans||[]).map(s => [s.day, s.text]));
 

@@ -549,7 +549,7 @@
 <div class="pop" id="pop" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="yml-fin-temporada.js?v=1.6.5" defer></script>
+<script src="yml-fin-temporada.js?v=1.6.6" defer></script>
 <script>
 "use strict";
 /* ============ CONFIG ============ */
@@ -561,7 +561,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
    yourmoveleague.com       → DEV=false (producción: tiempo real, sin panel dev)
    El mismo index.html se publica en ambos repos sin tocar nada. */
 const DEV=location.hostname.startsWith('beta.');
-const BUILD='web v1.6.5';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
+const BUILD='web v1.6.6';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
 const VERSION=BUILD+(DEV?'-dev':'');
 /* ============ TELEMETRÍA (v1.0.1) ============
    Recogida de uso seudonimizada. Fire-and-forget: track() solo encola; nunca hay un
