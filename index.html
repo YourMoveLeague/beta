@@ -549,7 +549,7 @@
 <div class="pop" id="pop" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="yml-fin-temporada.js?v=1.6.4" defer></script>
+<script src="yml-fin-temporada.js?v=1.6.5" defer></script>
 <script>
 "use strict";
 /* ============ CONFIG ============ */
@@ -561,7 +561,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
    yourmoveleague.com       → DEV=false (producción: tiempo real, sin panel dev)
    El mismo index.html se publica en ambos repos sin tocar nada. */
 const DEV=location.hostname.startsWith('beta.');
-const BUILD='web v1.6.4';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
+const BUILD='web v1.6.5';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
 const VERSION=BUILD+(DEV?'-dev':'');
 /* ============ TELEMETRÍA (v1.0.1) ============
    Recogida de uso seudonimizada. Fire-and-forget: track() solo encola; nunca hay un
@@ -1024,7 +1024,7 @@ function firstUnresolved(){ for(let j=0;j<L.league.config.weeks;j++){ if(!(L.rou
 function activeW(){ const cw=calWeek(); if(cw<0) return -1; return Math.min(firstUnresolved(), Math.min(cw, L.league.config.weeks-1)); }
 function roundOf(j){ return (L.rounds||[]).find(x=>x.number===j+1); }
 /* v1.6 · fin de temporada: la última jornada está resuelta y pasó su lunes 00:00 */
-function leagueOver(){ if(!L) return false; const jl=L.league.config.weeks-1; return !!roundOf(jl)&&nowT()>=weekEnd(jl); }
+function leagueOver(){ if(!L) return false; const jl=L.league.config.weeks-1; return !!roundOf(jl)&&(nowT()>=weekEnd(jl)||watched(jl)); }   // vista 'liga acabada' en cuanto este dispositivo ha visto la última jornada, o desde el lunes 00:00
 function openResumen(auto){
   const s=ses(), me=s?L.players.find(p=>p.id===s.playerId):null;
   if(!me||!window.FinTemporada) return;   // sin identidad (owner que solo organiza) no hay resumen
