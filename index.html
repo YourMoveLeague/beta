@@ -549,6 +549,7 @@
 <div class="pop" id="pop" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="yml-fin-temporada.js" defer></script>
 <script>
 "use strict";
 /* ============ CONFIG ============ */
@@ -560,7 +561,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
    yourmoveleague.com       → DEV=false (producción: tiempo real, sin panel dev)
    El mismo index.html se publica en ambos repos sin tocar nada. */
 const DEV=location.hostname.startsWith('beta.');
-const BUILD='web v1.5';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
+const BUILD='web v1.6';                 // v1.1: literal que compara el autoactualizador (checkUpdate)
 const VERSION=BUILD+(DEV?'-dev':'');
 /* ============ TELEMETRÍA (v1.0.1) ============
    Recogida de uso seudonimizada. Fire-and-forget: track() solo encola; nunca hay un
@@ -1022,6 +1023,14 @@ function firstUnresolved(){ for(let j=0;j<L.league.config.weeks;j++){ if(!(L.rou
 /* jornada activa: la primera sin resolver, sin adelantar al calendario real */
 function activeW(){ const cw=calWeek(); if(cw<0) return -1; return Math.min(firstUnresolved(), Math.min(cw, L.league.config.weeks-1)); }
 function roundOf(j){ return (L.rounds||[]).find(x=>x.number===j+1); }
+/* v1.6 · fin de temporada: la última jornada está resuelta y pasó su lunes 00:00 */
+function leagueOver(){ if(!L) return false; const jl=L.league.config.weeks-1; return !!roundOf(jl)&&nowT()>=weekEnd(jl); }
+function openResumen(auto){
+  const s=ses(), me=s?L.players.find(p=>p.id===s.playerId):null;
+  if(!me||!window.FinTemporada) return;   // sin identidad (owner que solo organiza) no hay resumen
+  try{ track('resumen_open',{auto:!!auto}); }catch(e){}
+  FinTemporada.open(L, me.name, {onClose:()=>{ try{ track('resumen_close',{}); }catch(e){} render(); }});
+}
 function actsOfWeek(pid,w){
   const [a,b]=weekDays(w);
   return L.activities.filter(x=>x.player_id===pid&&x.day>=a&&x.day<=b).sort((x,y)=>x.day<y.day?-1:1);
@@ -1772,8 +1781,11 @@ function render(){
   $('#tabAdmin').style.display=L.league.is_admin?'flex':'none';
   if(!L.league.is_admin&&TAB==='admin') TAB='jornada';
   maybeResolve();   // si el cierre pasó y hay jornada sin resolver, se resuelve sola (desde cualquier pestaña)
+  const over=leagueOver();   // v1.6: liga acabada → solo Liga (y Admin)
+  if(over&&(TAB==='jornada'||TAB==='moves')) TAB='liga';
   document.querySelectorAll('#nav button').forEach(b=>{
     const t=NAV[[...b.parentNode.children].indexOf(b)][0];
+    if(t==='jornada'||t==='moves') b.style.display=over?'none':'';
     b.classList.toggle('on',t===TAB);
   });
   if(TAB!=='moves') tmFormClose();   // telemetría: abandono del formulario al cambiar de pantalla
@@ -2285,6 +2297,7 @@ async function watchRound(w){
   if(me){ const i=show.findIndex(d=>d.a===me.name||d.b===me.name); if(i>0){ const [d]=show.splice(i,1); show.unshift(d); } }
   await playPong(w+1,show,{noSkipFirst:!!(me&&show.length&&(show[0].a===me.name||show[0].b===me.name))});
   setWatched(w); render();
+  if(w===L.league.config.weeks-1) openResumen(true);   // v1.6: tras la última jornada, el resumen se abre solo
 }
 
 /* ---- MOVES ---- */
@@ -2913,6 +2926,7 @@ function tLiga(){
   const nP=L.players.length, umbral=reportThr();
   /* v0.9: si la liga aún no ha empezado, el contador también vive aquí */
   let h=calWeek()<0?`<div class="card stickcard"><div class="cdlbl">La liga empieza en</div><div class="cd" id="cdJ">…</div></div>`:'';
+  if(leagueOver()&&s) h+=`<button type="button" class="btn full" onclick="openResumen(false)">Tu resumen de la liga</button>`;   // v1.6
   try{ const st=standings(), me=s?L.players.find(p=>p.id===s.playerId):null; TM.once('ranking','ranking_view',{week:Math.max(w,0)+1,posicion_propia:me?st.findIndex(x=>x.name===me.name)+1:null,n_jugadores:nP}); TM.once('track','track_view',{filtrado:!!FILTERP}); }catch(e){}
   h+=`<div class="card"><h2>${ic('trophy')} Clasificación</h2>${clasifHTML()}
     <p class="msg" style="margin-top:6px">Victoria 3 pts · derrota: ${[(L.champions||[]).length?'con escudo de campeón 3 pts':'',escudoCfg().E?'con escudo o por encima de La Línea 2 pts':'por encima de La Línea 2 pts',cfg.bonusDay>0?`con ${cfg.bonusDay}+ días 1 pt`:''].filter(Boolean).join(', ')} (cuenta la más alta)${underdogOn()&&underdogN()?' · Underdog +1 pt si supera La Línea':''} · desempate: Moves, días de deporte y enfrentamiento directo.${escudoCfg().E?` Escudo: cada ${escudoCfg().E} Moves acumulados consigues uno; lo activas tú cuando quieras y se gasta al cierre, ganes o pierdas.`:''}</p></div>`;
@@ -3886,7 +3900,7 @@ async function checkUpdate(){
 }
 function applyUpdate(){
   if(!UPD_PENDING) return;
-  const busy=!!OV_OPEN||EDITING||(TMF&&TMF.touched)||INFLIGHT.size>0||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
+  const busy=!!OV_OPEN||!!document.getElementById('ftRoot')||EDITING||(TMF&&TMF.touched)||INFLIGHT.size>0||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
   if(busy){ setTimeout(applyUpdate,15000); return; }
   toast('Actualizando la app…'); setTimeout(()=>location.reload(),600);
 }
